@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZenPresence — Privacy Policy &amp; Terms of Service</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --border: #2a2f3d;
+      --text: #e6e8ef;
+      --muted: #9aa1b3;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --tag-bg: rgba(88, 101, 242, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #1b1f2e 0%, #12151f 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 1.1rem;
+    }
+    .badge {
+      background: var(--tag-bg);
+      border: 1px solid rgba(88, 101, 242, 0.35);
+      color: #c9ceff;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+    nav a:hover {
+      background: var(--tag-bg);
+      color: #c9ceff;
+    }
+    main {
+      max-width: 840px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.25rem;
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.85rem 2rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.45rem;
+      color: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+    h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.45rem;
+      font-size: 1.08rem;
+      color: #d6dbff;
+    }
+    ul {
+      padding-left: 1.35rem;
+      margin: 0.5rem 0 1rem;
+    }
+    li {
+      margin-bottom: 0.4rem;
+    }
+    code {
+      background: rgba(255, 255, 255, 0.07);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    a {
+      color: #8ea1ff;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 1.5rem 1rem 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ZenPresence — Privacy Policy &amp; Terms of Service</h1>
+    <p>Discord Rich Presence Addon for ZenithXI (Ashita v4, Windower 4, ZenithCore &amp; VanaCore)</p>
+    <div class="meta-badges">
+      <span class="badge">Effective Date: November 29, 2026</span>
+      <span class="badge">Discord App ID: 1576741538354962483</span>
+      <span class="badge">Maintainer: Valo</span>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#privacy-policy">Privacy Policy</a>
+    <a href="#terms-of-service">Terms of Service</a>
+  </nav>
+
+  <main>
+    <section id="privacy-policy" class="card">
+      <h2>Privacy Policy</h2>
+
+      <h3>1. Overview &amp; Local-Only Architecture</h3>
+      <p>
+        ZenPresence is a client-side Lua addon and installer utility that displays your active game session status on your local Discord desktop profile via Discord Rich Presence (<code>discord-rpc.dll</code>). ZenPresence operates strictly on your local Windows machine; the developer does not operate external backend servers, databases, analytics endpoints, or telemetry collectors.
+      </p>
+
+      <h3>2. Information Processed Locally</h3>
+      <p>
+        While active in your game client, ZenPresence reads the following non-sensitive session attributes in local memory solely to format your Discord Rich Presence status:
+      </p>
+      <ul>
+        <li><strong>Character Display Name:</strong> Your active in-game character name.</li>
+        <li><strong>Job &amp; Level Information:</strong> Your current main job, sub-job, and levels (used for status text and selecting the matching job icon key).</li>
+        <li><strong>Current Zone Name:</strong> Your character's current in-game zone (when zone display is enabled).</li>
+        <li><strong>Session Timestamp:</strong> Local system epoch time recorded when the addon initializes to display elapsed session duration.</li>
+      </ul>
+
+      <h3>3. How Information Is Used &amp; Transmitted</h3>
+      <ul>
+        <li>All presence data is transmitted directly from your game client to your local Discord desktop application over local Inter-Process Communication (IPC) via <code>discord-rpc.dll</code>.</li>
+        <li>No character data, account credentials, IP addresses, chat logs, or gameplay telemetry are ever transmitted to, collected by, or stored on any server controlled by the developer.</li>
+        <li>You control what is displayed at any time using in-game commands: <code>/zp zone</code> (toggle zone), <code>/zp job</code> (toggle job/level), or <code>/zp off</code> (disable and clear presence).</li>
+      </ul>
+
+      <h3>4. Third-Party Services (Discord)</h3>
+      <p>
+        Once Rich Presence metadata is passed to your local Discord desktop client, its display and handling across Discord are governed by Discord's own <a href="https://discord.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="https://discord.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
+      </p>
+
+      <h3>5. Data Retention &amp; Age Requirements</h3>
+      <ul>
+        <li>Because ZenPresence stores no user data externally, zero personal data is retained by the developer. Unloading the addon or closing the game clears the active presence state.</li>
+        <li>ZenPresence is intended solely for individuals who meet Discord's minimum age requirements (13 years of age or older, or the applicable minimum age in your jurisdiction).</li>
+      </ul>
+
+      <h3>6. Contact &amp; Policy Updates</h3>
+      <p>
+        For questions or support regarding ZenPresence, reach out to the maintainer (<strong>Valo</strong>) through the ZenithXI community channels. Material changes to this Privacy Policy will be reflected by updating the Effective Date on this page.
+      </p>
+    </section>
+
+    <section id="terms-of-service" class="card">
+      <h2>Terms of Service</h2>
+
+      <h3>1. Acceptance of Terms</h3>
+      <p>
+        By downloading, installing, or using ZenPresence (including <code>ZenPresence.lua</code>, <code>ZenPresence-Setup.exe</code>, and associated scripts), you agree to these Terms of Service as well as Discord's <a href="https://discord.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and Developer Policy.
+      </p>
+
+      <h3>2. License &amp; Permitted Use</h3>
+      <p>
+        You are granted a personal, non-exclusive, revocable, royalty-free license to install and use ZenPresence for non-commercial Discord Rich Presence integration while playing on ZenithXI. You may not redistribute modified versions under the official ZenPresence name or misrepresent affiliation with ZenithXI, Discord Inc., or Square Enix.
+      </p>
+
+      <h3>3. Client &amp; Server Compliance</h3>
+      <p>
+        ZenPresence is an independent community-created utility and is not officially affiliated with, endorsed by, or maintained by Square Enix, Discord Inc., or the ZenithXI staff team. You are responsible for ensuring your addon usage complies with the rules of the client and server you connect to.
+      </p>
+
+      <h3>4. Disclaimer of Warranties ("As-Is")</h3>
+      <p>
+        ZenPresence is provided <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> without warranties of any kind, either express or implied, including without limitation warranties of merchantability, fitness for a particular purpose, non-infringement, or uninterrupted compatibility across future game client or Discord updates.
+      </p>
+
+      <h3>5. Limitation of Liability</h3>
+      <p>
+        To the maximum extent permitted by applicable law, the developer (Valo) shall not be liable for any direct, indirect, incidental, consequential, or special damages arising out of or in any way connected with the installation, use, or inability to use ZenPresence.
+      </p>
+
+      <h3>6. Modifications &amp; Termination</h3>
+      <p>
+        The maintainer reserves the right to modify, update, or discontinue ZenPresence or these Terms at any time. You may stop using ZenPresence at any time by unloading or removing the addon files from your client directory.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    ZenPresence &bull; Maintained by Valo &bull; Effective November 29, 2026
+  </footer>
+</body>
+</html>

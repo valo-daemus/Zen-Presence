@@ -16,20 +16,34 @@ $ErrorActionPreference = "Stop"
 
 # Launcher-friendly short description (25 characters)
 $ShortDesc = "ZenithXI Discord Presence"
-$BuildDir = Join-Path $PSScriptRoot "build_zenpresence"
-$PayloadDir = Join-Path $BuildDir "payload"
+$WorkRoot = "C:\Temp\ZenPresenceBuild"
+$PayloadDir = Join-Path $WorkRoot "payload"
+$StagedExe = Join-Path $WorkRoot "ZenPresence-Setup.exe"
 $OutputExe = Join-Path $PSScriptRoot "ZenPresence-Setup.exe"
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $False
 
 # 1. Verify discord-rpc.dll is present alongside this build script
 $SourceDll = Join-Path $PSScriptRoot "discord-rpc.dll"
-if (-not (Test-Path $SourceDll)) {
-    Write-Error "Missing 'discord-rpc.dll' in '$PSScriptRoot'. Download it from your Google Drive ZenPresence folder into this directory first."
+if (-not (Test-Path -LiteralPath $SourceDll)) {
+    Write-Error "Missing 'discord-rpc.dll' in '$PSScriptRoot'. Place the 32-bit discord-rpc.dll in '$PSScriptRoot' first."
     exit 1
 }
 
-# 2. Prepare clean build staging directories
-if (Test-Path $BuildDir) { Remove-Item $BuildDir -Recurse -Force }
+$iexpressExe = Join-Path $env:SystemRoot "System32\iexpress.exe"
+if (-not (Test-Path -LiteralPath $iexpressExe)) {
+    Write-Error "Could not find iexpress.exe at '$iexpressExe'."
+    exit 1
+}
+
+# Remove any stale/locked output EXE before building
+if (Test-Path -LiteralPath $OutputExe) {
+    Remove-Item -LiteralPath $OutputExe -Force -ErrorAction Stop
+}
+
+# 2. Prepare clean build staging directories in C:\Temp to avoid path-length / space issues in IExpress
+if (Test-Path -LiteralPath $WorkRoot) {
+    Remove-Item -LiteralPath $WorkRoot -Recurse -Force -ErrorAction Stop
+}
 New-Item -ItemType Directory -Path $PayloadDir -Force | Out-Null
 
 # 3. Write ZenPresence.lua (v1.1.1) with Discord App ID 1576741538354962483
@@ -425,7 +439,7 @@ end
 $LuaContent = $LuaTemplate -replace "local discord_app_id = '[^']+';", "local discord_app_id = '$DiscordAppId';"
 
 [System.IO.File]::WriteAllText((Join-Path $PayloadDir "ZenPresence.lua"), $LuaContent, $Utf8NoBom)
-Copy-Item -Path $SourceDll -Destination (Join-Path $PayloadDir "discord-rpc.dll") -Force
+Copy-Item -LiteralPath $SourceDll -Destination (Join-Path $PayloadDir "discord-rpc.dll") -Force
 
 # 4. Write the internal installer payload script (runs inside the EXE)
 $InnerInstallScript = @'
@@ -483,10 +497,9 @@ if (-not (Test-Path $AddonsDir)) {
 $TargetDir = Join-Path $AddonsDir "ZenPresence"
 New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
 
-Copy-Item -Path (Join-Path $PSScriptRoot "ZenPresence.lua") -Destination (Join-Path $TargetDir "ZenPresence.lua") -Force
-Copy-Item -Path (Join-Path $PSScriptRoot "discord-rpc.dll") -Destination (Join-Path $TargetDir "discord-rpc.dll") -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "ZenPresence.lua") -Destination (Join-Path $TargetDir "ZenPresence.lua") -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "discord-rpc.dll") -Destination (Join-Path $TargetDir "discord-rpc.dll") -Force
 
-# Register addon in Default.txt and ZenithXI launcher profiles if present
 $ScriptsDir = Join-Path $AshitaRoot "scripts"
 if (-not (Test-Path $ScriptsDir)) { New-Item -ItemType Directory -Path $ScriptsDir -Force | Out-Null }
 
@@ -523,8 +536,8 @@ foreach ($file in $ScriptFiles) {
 
 [System.IO.File]::WriteAllText((Join-Path $PayloadDir "install.ps1"), $InnerInstallScript, $Utf8NoBom)
 
-# 5. Generate IExpress Directive (.SED) to compile ZenPresence-Setup.exe
-$SedPath = Join-Path $BuildDir "ZenPresence.sed"
+# 5. Generate IExpress Directive (.SED) with quoted TargetName and clean short paths
+$SedPath = Join-Path $WorkRoot "ZenPresence.sed"
 $SedContent = @"
 [Version]
 Class=IEXPRESS
@@ -541,7 +554,7 @@ RebootMode=N
 InstallPrompt=
 DisplayLicense=
 FinishMessage=
-TargetName=$OutputExe
+TargetName="$StagedExe"
 FriendlyName=$ShortDesc
 AppLaunched=powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File install.ps1
 PostInstallCmd=<None>
@@ -563,23 +576,26 @@ SourceFiles0=$PayloadDir
 [System.IO.File]::WriteAllText($SedPath, $SedContent, [System.Text.Encoding]::ASCII)
 
 Write-Host "[*] Compiling ZenPresence-Setup.exe via IExpress..." -ForegroundColor Cyan
-$iexpress = Start-Process -FilePath "$env:SystemRoot\System32\iexpress.exe" -ArgumentList "/N `"$SedPath`"" -Wait -PassThru
+$iexpress = Start-Process -FilePath $iexpressExe -ArgumentList "/N `"$SedPath`"" -Wait -PassThru
 
-if ($iexpress.ExitCode -ne 0 -or -not (Test-Path $OutputExe)) {
+if ($iexpress.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $StagedExe)) {
+    Write-Host "[-] IExpress exited with code $($iexpress.ExitCode). Staging directory preserved at: $WorkRoot" -ForegroundColor Red
+    Write-Host "[-] Try running manually to view IExpress dialogs: iexpress.exe /N `"$SedPath`"" -ForegroundColor Yellow
     Write-Error "IExpress compilation failed with exit code $($iexpress.ExitCode)."
     exit 1
 }
 
+Copy-Item -LiteralPath $StagedExe -Destination $OutputExe -Force
 Write-Host "[+] Built executable: $OutputExe" -ForegroundColor Green
 
 # 6. Digitally Sign the Executable (Authenticode)
 $Cert = $null
 if ($CertThumbprint -ne "") {
-    $Cert = Get-ChildItem -Path Cert:\CurrentUser\My\$CertThumbprint -ErrorAction SilentlyContinue
+    $Cert = Get-ChildItem -Path "Cert:\CurrentUser\My\$CertThumbprint" -ErrorAction SilentlyContinue
 }
 
 if ($null -eq $Cert) {
-    $Cert = Get-ChildItem -Path Cert:\CurrentUser\My -CodeSigningCert | Where-Object { $_.Subject -like "*Valo*" } | Select-Object -First 1
+    $Cert = Get-ChildItem -Path "Cert:\CurrentUser\My" -CodeSigningCert | Where-Object { $_.Subject -like "*Valo*" } | Select-Object -First 1
 }
 
 if ($null -eq $Cert) {
@@ -591,7 +607,6 @@ if ($null -eq $Cert) {
         -CertStoreLocation "Cert:\CurrentUser\My" `
         -NotAfter (Get-Date).AddYears(5)
 
-    # Export public key (.cer) so end-users/machines can trust it if needed
     $CerPath = Join-Path $PSScriptRoot "Valo-CodeSigning.cer"
     Export-Certificate -Cert $Cert -FilePath $CerPath | Out-Null
     Write-Host "[+] Exported public certificate to: $CerPath" -ForegroundColor Green
@@ -605,5 +620,5 @@ if ($SigResult.Status -eq "Valid" -or $SigResult.Status -eq "UnknownError") {
 }
 
 # Clean up staging folder
-Remove-Item $BuildDir -Recurse -Force
+Remove-Item -LiteralPath $WorkRoot -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "`nDone! Ready for distribution: $OutputExe" -ForegroundColor Cyan
